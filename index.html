@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eee5da">
+<title>230 Lecture Mission</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #eee5da;
+  color: #574638;
+  font-family: Georgia, serif;
+}
+
+.container {
+  max-width: 520px;
+  margin: auto;
+}
+
+.header {
+  text-align: center;
+  padding: 28px 12px;
+}
+
+.eyebrow {
+  letter-spacing: 4px;
+  font: 11px Arial, sans-serif;
+  color: #a68a72;
+}
+
+h1 {
+  font-size: 32px;
+  margin: 14px 0 8px;
+  font-weight: normal;
+}
+
+.subtitle {
+  color: #9b806a;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.card {
+  background: #faf7f2;
+  border: 1px solid #e0d2c2;
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 18px #80664a12;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat {
+  background: #f0e6da;
+  border-radius: 13px;
+  padding: 18px 10px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 32px;
+  font-weight: normal;
+  color: #765a43;
+}
+
+.stat span {
+  font: 11px Arial, sans-serif;
+  letter-spacing: 1px;
+  color: #987b64;
+}
+
+.progress-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.progress-title strong {
+  font-size: 27px;
+  font-weight: normal;
+}
+
+.track, .bar {
+  height: 9px;
+  background: #e9dfd3;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  background: #aa896c;
+  border-radius: 20px;
+  transition: width .3s ease;
+}
+
+.section-heading {
+  font-size: 21px;
+  font-weight: normal;
+  margin: 26px 4px 15px;
+}
+
+.subject {
+  padding: 17px 0;
+  border-bottom: 1px solid #e9dfd4;
+}
+
+.subject:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.subject-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.subject-name {
+  font-size: 18px;
+}
+
+.subject-count {
+  font: 12px Arial, sans-serif;
+  color: #92775f;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.controls button {
+  width: 38px;
+  height: 36px;
+  border: 1px solid #d9c8b6;
+  background: #f2e8dc;
+  color: #765a43;
+  border-radius: 10px;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.controls button:active {
+  background: #dfcdb9;
+}
+
+.controls button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.controls span {
+  min-width: 22px;
+  text-align: center;
+  font: 16px Arial, sans-serif;
+}
+
+.bar {
+  height: 7px;
+}
+
+.bar .fill {
+  background: #b69a7e;
+}
+
+.footer {
+  text-align: center;
+  color: #a58d77;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 2px;
+  padding: 22px 0;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header class="header">
+    <div class="eyebrow">MY PERSONAL STUDY JOURNEY</div>
+    <h1>230 Lecture Mission</h1>
+    <div class="subtitle">Small steps, beautiful progress.</div>
+  </header>
+
+  <section class="card">
+    <div class="stats">
+      <div class="stat">
+        <strong id="completed">0</strong>
+        <span>COMPLETED</span>
+      </div>
+      <div class="stat">
+        <strong id="remaining">230</strong>
+        <span>REMAINING</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="progress-title">
+      <span>Overall Progress</span>
+      <strong id="percentage">0%</strong>
+    </div>
+    <div class="track">
+      <div class="fill" id="overallBar"></div>
+    </div>
+    <p style="font:12px Arial;color:#a18a75;margin-bottom:0">
+      Keep going. Every lecture counts.
+    </p>
+  </section>
+
+  <h2 class="section-heading">Your Subjects</h2>
+
+  <section class="card" id="subjects"></section>
+
+  <div class="footer">
+    MADE WITH LOVE · ONE LECTURE AT A TIME
+  </div>
+
+</div>
+
+<script>
+const subjects = [
+  { name: "Botany", total: 39, done: 0 },
+  { name: "Zoology", total: 38, done: 0 },
+  { name: "IOC", total: 33, done: 0 },
+  { name: "OC", total: 30, done: 0 },
+  { name: "PC", total: 90, done: 0 }
+];
+
+const STORAGE_KEY = "230LectureMission_v1";
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (Array.isArray(saved) && saved.length === subjects.length) {
+    subjects.forEach((subject, i) => {
+      const value = saved[i];
+      if (Number.isInteger(value) && value >= 0 &&
+          value <= subject.total) {
+        subject.done = value;
+      }
+    });
+  }
+} catch (error) {
+  console.log("Starting with a fresh tracker.");
+}
+
+function saveProgress() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(subjects.map(s => s.done))
+  );
+}
+
+function update() {
+  const completed = subjects.reduce(
+    (sum, s) => sum + s.done, 0
+  );
+  const total = 230;
+  const remaining = total - completed;
+  const percentage = Math.round(completed / total * 100);
+
+  document.getElementById("completed").textContent = completed;
+  document.getElementById("remaining").textContent = remaining;
+  document.getElementById("percentage").textContent =
+    percentage + "%";
+  document.getElementById("overallBar").style.width =
+    percentage + "%";
+
+  subjects.forEach((s, i) => {
+    const percent = Math.round(s.done / s.total * 100);
+    document.getElementById("count-" + i).textContent =
+      s.done + " / " + s.total;
+    document.getElementById("bar-" + i).style.width =
+      percent + "%";
+    document.getElementById("minus-" + i).disabled =
+      s.done === 0;
+    document.getElementById("plus-" + i).disabled =
+      s.done === s.total;
+  });
+
+  saveProgress();
+}
+
+const subjectContainer = document.getElementById("subjects");
+
+subjects.forEach((s, i) => {
+  const item = document.createElement("div");
+  item.className = "subject";
+
+  item.innerHTML = `
+    <div class="subject-top">
+      <span class="subject-name">${s.name}</span>
+      <span class="subject-count" id="count-${i}">
+        0 / ${s.total}
+      </span>
+    </div>
+    <div class="bar">
+      <div class="fill" id="bar-${i}"></div>
+    </div>
+    <div class="subject-top" style="margin-top:13px;margin-bottom:0">
+      <span style="font:11px Arial;color:#a18a75">
+        LECTURES COMPLETED
+      </span>
+      <div class="controls">
+        <button id="minus-${i}" aria-label="Remove one ${s.name} lecture">−</button>
+        <span id="value-${i}">0</span>
+        <button id="plus-${i}" aria-label="Add one ${s.name} lecture">+</button>
+      </div>
+    </div>
+  `;
+
+  subjectContainer.appendChild(item);
+
+  item.querySelector("#minus-" + i).addEventListener(
+    "click", () => {
+      if (s.done > 0) {
+        s.done--;
+        document.getElementById("value-" + i).textContent = s.done;
+        update();
+      }
+    }
+  );
+
+  item.querySelector("#plus-" + i).addEventListener(
+    "click", () => {
+      if (s.done < s.total) {
+        s.done++;
+        document.getElementById("value-" + i).textContent = s.done;
+        update();
+      }
+    }
+  );
+});
+
+subjects.forEach((s, i) => {
+  document.getElementById("value-" + i).textContent = s.done;
+});
+
+update();
+</script>
+</body>
+  </html>
+  
